@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maple - 个人主页</title>
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0b0f19;
+            --surface: #131a2c;
+            --surface-hover: #1a2340;
+            --border: #1e2d4a;
+            --text: #e2e8f0;
+            --text-muted: #8899b4;
+            --accent: #64ffda;
+            --accent-dim: rgba(100, 255, 218, 0.1);
+            --gradient-1: #64ffda;
+            --gradient-2: #48b0ff;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ===== Animated Background ===== */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(30, 45, 74, 0.5) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(30, 45, 74, 0.5) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 70%);
+        }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.12;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .bg-orb--1 { width: 600px; height: 600px; background: #64ffda; top: -200px; right: -100px; }
+        .bg-orb--2 { width: 500px; height: 500px; background: #48b0ff; bottom: -150px; left: -150px; }
+
+        /* ===== Layout ===== */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===== Header / Nav ===== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(16px);
+            background: rgba(11, 15, 25, 0.75);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .nav__logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+        }
+        .nav__links {
+            display: flex;
+            gap: 28px;
+            list-style: none;
+        }
+        .nav__links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .nav__links a:hover { color: var(--accent); }
+
+        /* ===== Hero ===== */
+        .hero {
+            padding: 100px 0 80px;
+            text-align: center;
+        }
+        .hero__badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent);
+            background: var(--accent-dim);
+            border: 1px solid rgba(100, 255, 218, 0.2);
+            margin-bottom: 28px;
+        }
+        .hero__badge .dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-right: 8px;
+            animation: pulse-dot 2s infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .hero h1 {
+            font-size: clamp(2.8rem, 6vw, 4.2rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+        .hero h1 .highlight {
+            background: linear-gradient(135deg, var(--gradient-1), var(--gradient-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero__subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 520px;
+            margin: 0 auto 40px;
+        }
+        .hero__actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.25s;
+        }
+        .btn--primary {
+            background: linear-gradient(135deg, var(--gradient-1), var(--gradient-2));
+            color: #0b0f19;
+        }
+        .btn--primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(100, 255, 218, 0.3);
+        }
+        .btn--ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn--ghost:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* ===== Sections ===== */
+        .section {
+            padding: 80px 0;
+        }
+        .section__label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+        .section__title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 48px;
+        }
+
+        /* ===== About ===== */
+        .about {
+            border-top: 1px solid var(--border);
+        }
+        .about__grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 48px;
+            align-items: start;
+        }
+        .about__text p {
+            color: var(--text-muted);
+            font-size: 1.02rem;
+            margin-bottom: 16px;
+        }
+        .about__stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-card__number {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--gradient-1), var(--gradient-2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .stat-card__label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* ===== Skills ===== */
+        .skills {
+            border-top: 1px solid var(--border);
+        }
+        .skills__grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .skill-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 32px;
+            transition: all 0.3s;
+        }
+        .skill-card:hover {
+            border-color: var(--accent);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+        }
+        .skill-card__icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .skill-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .skill-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .tag {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            background: var(--accent-dim);
+            color: var(--accent);
+            border: 1px solid rgba(100, 255, 218, 0.15);
+        }
+
+        /* ===== Experience / Timeline ===== */
+        .experience {
+            border-top: 1px solid var(--border);
+        }
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 4px;
+            bottom: 4px;
+            width: 1px;
+            background: var(--border);
+        }
+        .timeline__item {
+            position: relative;
+            margin-bottom: 40px;
+            padding-left: 32px;
+        }
+        .timeline__item::before {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--accent);
+            border: 2px solid var(--bg);
+            box-shadow: 0 0 12px rgba(100, 255, 218, 0.4);
+        }
+        .timeline__date {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 4px;
+        }
+        .timeline__title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .timeline__org {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+        .timeline__desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        /* ===== Contact ===== */
+        .contact {
+            border-top: 1px solid var(--border);
+            padding-bottom: 100px;
+        }
+        .contact__grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 20px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text);
+            transition: all 0.25s;
+        }
+        .contact-item:hover {
+            border-color: var(--accent);
+            background: var(--surface-hover);
+        }
+        .contact-item__icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .contact-item__label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .contact-item__value {
+            font-weight: 600;
+        }
+
+        /* ===== Footer ===== */
+        .footer {
+            text-align: center;
+            padding: 32px 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .hero { padding: 60px 0 50px; }
+            .section { padding: 50px 0; }
+            .section__title { font-size: 1.7rem; }
+            .about__grid,
+            .skills__grid,
+            .contact__grid { grid-template-columns: 1fr; }
+            .nav__links { display: none; }
+        }
+
+        /* ===== Scroll reveal ===== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <nav class="nav">
+            <span class="nav__logo">Maple</span>
+            <ul class="nav__links">
+                <li><a href="#about">关于</a></li>
+                <li><a href="#skills">技能</a></li>
+                <li><a href="#experience">经历</a></li>
+                <li><a href="#contact">联系</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- Hero -->
+        <section class="hero reveal">
+            <div class="hero__badge">
+                <span class="dot"></span>Available for opportunities
+            </div>
+            <h1>Hi，我是 <span class="highlight">Maple</span></h1>
+            <p class="hero__subtitle">
+                专注于自动化测试与 AI Agent 开发，致力于用技术提升软件质量与工程效率。
+            </p>
+            <div class="hero__actions">
+                <a href="#contact" class="btn btn--primary">联系我</a>
+                <a href="#skills" class="btn btn--ghost">了解更多</a>
+            </div>
+        </section>
+
+        <!-- About -->
+        <section class="section about" id="about">
+            <p class="section__label reveal">About</p>
+            <h2 class="section__title reveal">关于我</h2>
+            <div class="about__grid">
+                <div class="about__text reveal">
+                    <p>
+                        我是一名测试工程师 & AI 技术实践者，拥有多年软件质量保障经验，擅长自动化测试框架搭建、CI/CD 流水线集成以及智能化测试方案设计。
+                    </p>
+                    <p>
+                        近年来积极投入 AI Agent 领域，探索大语言模型在测试生成、缺陷预测、智能辅助等方面的应用，致力于将 AI 能力落地到实际工程场景。
+                    </p>
+                    <p>
+                        坚信 "Quality is not an act, it is a habit." 追求严谨、高效、优雅的工程实践。
+                    </p>
+                </div>
+                <div class="about__stats reveal">
+                    <div class="stat-card">
+                        <div class="stat-card__number">5+</div>
+                        <div class="stat-card__label">年测试经验</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__number">50+</div>
+                        <div class="stat-card__label">自动化项目</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__number">20+</div>
+                        <div class="stat-card__label">AI Agent 方案</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card__number">∞</div>
+                        <div class="stat-card__label">学习热情</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills -->
+        <section class="section skills" id="skills">
+            <p class="section__label reveal">Skills</p>
+            <h2 class="section__title reveal">专业技能</h2>
+            <div class="skills__grid">
+                <!-- 自动化测试 -->
+                <div class="skill-card reveal">
+                    <span class="skill-card__icon">🧪</span>
+                    <h3>自动化测试</h3>
+                    <p>端到端测试框架设计与落地，覆盖 UI / API / 性能 / 安全等多维度的自动化测试方案。</p>
+                    <div class="tag-list">
+                        <span class="tag">Selenium</span>
+                        <span class="tag">Playwright</span>
+                        <span class="tag">Cypress</span>
+                        <span class="tag">Appium</span>
+                        <span class="tag">JMeter</span>
+                        <span class="tag">Pytest</span>
+                        <span class="tag">TestNG</span>
+                        <span class="tag">CI/CD Pipeline</span>
+                    </div>
+                </div>
+                <!-- AI Agent -->
+                <div class="skill-card reveal">
+                    <span class="skill-card__icon">🤖</span>
+                    <h3>AI Agent</h3>
+                    <p>基于大语言模型构建智能 Agent 系统，涵盖 RAG、工具调用、多 Agent 协作、自动化工作流等。</p>
+                    <div class="tag-list">
+                        <span class="tag">LangChain</span>
+                        <span class="tag">AutoGPT</span>
+                        <span class="tag">Prompt Engineering</span>
+                        <span class="tag">RAG</span>
+                        <span class="tag">Function Calling</span>
+                        <span class="tag">Multi-Agent</span>
+                        <span class="tag">Vector DB</span>
+                        <span class="tag">LLM Fine-tuning</span>
+                    </div>
+                </div>
+                <!-- 测试开发 -->
+                <div class="skill-card reveal">
+                    <span class="skill-card__icon">⚙️</span>
+                    <h3>测试开发</h3>
+                    <p>测试工具链开发，测试平台建设，质量度量可视化，DevOps 流程中的质量左移实践。</p>
+                    <div class="tag-list">
+                        <span class="tag">Python</span>
+                        <span class="tag">TypeScript</span>
+                        <span class="tag">Java</span>
+                        <span class="tag">Docker</span>
+                        <span class="tag">K8s</span>
+                        <span class="tag">Jenkins</span>
+                        <span class="tag">GitHub Actions</span>
+                    </div>
+                </div>
+                <!-- 质量工程 -->
+                <div class="skill-card reveal">
+                    <span class="skill-card__icon">📊</span>
+                    <h3>质量工程</h3>
+                    <p>测试策略制定、质量度量体系、缺陷分析、风险驱动测试，用数据驱动质量持续改进。</p>
+                    <div class="tag-list">
+                        <span class="tag">Test Strategy</span>
+                        <span class="tag">BDD/TDD</span>
+                        <span class="tag">Test Metrics</span>
+                        <span class="tag">Root Cause Analysis</span>
+                        <span class="tag">Risk-Based Testing</span>
+                        <span class="tag">Agile/Scrum</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Experience -->
+        <section class="section experience" id="experience">
+            <p class="section__label reveal">Experience</p>
+            <h2 class="section__title reveal">工作经历</h2>
+            <div class="timeline reveal">
+                <div class="timeline__item">
+                    <div class="timeline__date">2023 — 至今</div>
+                    <div class="timeline__title">高级测试开发工程师</div>
+                    <div class="timeline__org">某科技公司</div>
+                    <div class="timeline__desc">
+                        主导自动化测试框架从 Selenium 迁移至 Playwright，测试执行效率提升 60%；
+                        搭建基于大模型的测试用例智能生成平台，覆盖 80% 常规业务场景；
+                        负责团队 AI Agent 方向的探索与落地。
+                    </div>
+                </div>
+                <div class="timeline__item">
+                    <div class="timeline__date">2021 — 2023</div>
+                    <div class="timeline__title">测试工程师</div>
+                    <div class="timeline__org">某互联网公司</div>
+                    <div class="timeline__desc">
+                        负责核心业务线的自动化测试，设计并实现了多套 UI/API 自动化测试方案；
+                        集成测试流程到 CI/CD 流水线，实现每次提测自动触发回归测试；
+                        参与性能测试平台的搭建，支撑双十一等大促活动的容量评估。
+                    </div>
+                </div>
+                <div class="timeline__item">
+                    <div class="timeline__date">2020 — 2021</div>
+                    <div class="timeline__title">初级测试工程师</div>
+                    <div class="timeline__org">某软件公司</div>
+                    <div class="timeline__desc">
+                        从手工测试起步，逐步学习自动化测试技术栈；
+                        独立负责移动端应用的测试用例设计与执行；
+                        引入 Appium 实现移动端回归测试自动化。
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact -->
+        <section class="section contact" id="contact">
+            <p class="section__label reveal">Contact</p>
+            <h2 class="section__title reveal">联系我</h2>
+            <div class="contact__grid reveal">
+                <a href="mailto:maple@example.com" class="contact-item">
+                    <span class="contact-item__icon">📧</span>
+                    <div>
+                        <div class="contact-item__label">Email</div>
+                        <div class="contact-item__value">maple@example.com</div>
+                    </div>
+                </a>
+                <div class="contact-item">
+                    <span class="contact-item__icon">💬</span>
+                    <div>
+                        <div class="contact-item__label">微信</div>
+                        <div class="contact-item__value">Maple_WeChat</div>
+                    </div>
+                </div>
+                <a href="#" class="contact-item">
+                    <span class="contact-item__icon">🔗</span>
+                    <div>
+                        <div class="contact-item__label">LinkedIn</div>
+                        <div class="contact-item__value">linkedin.com/in/maple</div>
+                    </div>
+                </a>
+                <a href="#" class="contact-item">
+                    <span class="contact-item__icon">🐦</span>
+                    <div>
+                        <div class="contact-item__label">Twitter / X</div>
+                        <div class="contact-item__value">@maple_dev</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 Maple. Built with ❤️. All rights reserved.</p>
+    </footer>
+
+    <!-- Scroll Reveal -->
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+
+</body>
+</html>
